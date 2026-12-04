@@ -1,0 +1,16 @@
+﻿# Datos de la competencia Kaggle: no se redistribuyen
+data/raw/*
+!data/raw/.gitkeep
+data/processed/*
+!data/processed/.gitkeep
+*.csv
+*.zip
+
+# Python / Jupyter
+.ipynb_checkpoints/
+__pycache__/
+.venv/
+.env
+
+# Logs
+*.log
