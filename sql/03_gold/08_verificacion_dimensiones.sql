@@ -6,6 +6,10 @@ GO
 SET NOCOUNT ON;
 SET XACT_ABORT ON;
 
+-- El precio del petroleo debe estar fuera de la dimension fecha.
+IF COL_LENGTH(N'gold.dim_fecha', N'precio_petroleo') IS NOT NULL
+    THROW 50011, 'dim_fecha conserva precio_petroleo; ejecutar DDL actualizado.', 1;
+
 SELECT fecha_key, fecha INTO #antes_fecha FROM gold.dim_fecha;
 SELECT tienda_key, store_nbr INTO #antes_tienda FROM gold.dim_tienda;
 SELECT familia_key, family INTO #antes_familia FROM gold.dim_familia;
@@ -36,18 +40,6 @@ UNION ALL SELECT 'dim_familia', COUNT(*), 'OK' FROM gold.dim_familia
 UNION ALL SELECT 'dim_promocion', COUNT(*), 'OK' FROM gold.dim_promocion
 UNION ALL SELECT 'dim_evento', COUNT(*), 'OK' FROM gold.dim_evento;
 
--- Valida que el precio de cada fecha sea el ultimo disponible hasta ese dia.
-IF EXISTS (
-    SELECT 1 FROM gold.dim_fecha d
-    OUTER APPLY (SELECT TOP (1) o.dcoilwtico FROM silver.fav_oil o
-                 WHERE o.[date] <= d.fecha AND o.dcoilwtico IS NOT NULL
-                 ORDER BY o.[date] DESC) p
-    WHERE d.fecha_key <> -1 AND (
-         d.precio_petroleo <> CONVERT(DECIMAL(10,3),p.dcoilwtico)
-         OR (d.precio_petroleo IS NULL AND p.dcoilwtico IS NOT NULL)
-         OR (d.precio_petroleo IS NOT NULL AND p.dcoilwtico IS NULL))
-)
-    THROW 50011, 'Imputacion de petroleo no coincide con ultimo valor conocido.', 1;
-SELECT 'OK' AS control_petroleo, MIN([date]) AS primera_cotizacion
-FROM silver.fav_oil WHERE dcoilwtico IS NOT NULL;
+SELECT 'OK' AS control_esquema, 'dim_fecha sin precio_petroleo' AS detalle;
+
 GO

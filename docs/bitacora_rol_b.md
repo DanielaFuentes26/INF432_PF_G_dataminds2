@@ -119,3 +119,32 @@ Los miembros desconocidos no se incluyen en las cifras de procesamiento de negoc
 La primera ejecución registró una duración de 6.244 milisegundos y la segunda de 6.340 milisegundos.
 
 Los resultados demuestran que las cantidades de registros permanecen constantes después de una segunda ejecución del procedimiento de carga dimensional.
+## 04/12/2026 - Ajuste del modelo dimensional coordinado con el rol A
+
+### Cambios acordados
+
+- El precio del petróleo se almacenará exclusivamente en gold.fact_petroleo.
+- Se elimina el atributo precio_petroleo de gold.dim_fecha.
+- El hecho de petróleo tendrá granularidad diaria, con el precio cotizado y el último precio conocido.
+- El hecho de eventos tendrá granularidad fecha-evento, conservando los 350 registros de origen.
+- El efecto de los eventos por tienda se resolverá mediante una vista de minería.
+- El rol A implementará gold.load_gold para ejecutar la carga de dimensiones y posteriormente la carga de hechos.
+
+### Archivos modificados
+
+- sql/03_gold/01_ddl_dimensiones.sql
+- sql/03_gold/02_sp_load_dimensiones.sql
+- sql/03_gold/08_verificacion_dimensiones.sql
+
+### Resultados de las pruebas
+
+- Reducción de 17 a 16 columnas en dim_fecha.
+- Eliminación de la lógica de imputación del petróleo de la carga dimensional.
+- Conservación de los 2.399 registros dimensionales.
+- Estabilidad de las claves sustitutas de las cinco dimensiones.
+- Ejecución satisfactoria de los tres scripts en SQL Server 2025.
+- Control de ausencia de precio_petroleo: OK.
+
+### Estado
+
+Ajuste implementado y validado localmente. Pendiente de publicación e integración en la rama main.

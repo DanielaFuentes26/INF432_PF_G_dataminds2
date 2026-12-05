@@ -41,7 +41,6 @@ IF OBJECT_ID('gold.dim_fecha', 'U') IS NULL
             nombre_dia          NVARCHAR (20)   NULL,
             es_fin_semana       BIT             NULL,
             tiene_datos_ventas  BIT             NULL,
-            precio_petroleo     DECIMAL (10, 3) NULL,
             es_feriado_nacional BIT             NULL,
             dwh_create_date     DATETIME2       DEFAULT SYSDATETIME() NOT NULL
         );
@@ -49,6 +48,13 @@ IF OBJECT_ID('gold.dim_fecha', 'U') IS NULL
 
 
 GO
+-- Migracion no destructiva para bases Oro creadas con el diseno anterior.
+IF COL_LENGTH(N'gold.dim_fecha', N'precio_petroleo') IS NOT NULL
+BEGIN
+    ALTER TABLE gold.dim_fecha DROP COLUMN precio_petroleo;
+END;
+GO
+
 -- 2. DIMENSION TIENDA
 IF OBJECT_ID('gold.dim_tienda', 'U') IS NULL
     BEGIN
