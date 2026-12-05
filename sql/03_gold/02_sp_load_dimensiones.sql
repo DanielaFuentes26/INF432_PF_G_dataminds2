@@ -71,8 +71,7 @@ BEGIN
         END;
 
         -- Fecha: un registro por dia, incluso dias sin filas de ventas.
-        -- Petroleo: ultimo valor conocido hasta la fecha; NULL si no existe.
-        -- No se usan cotizaciones futuras para imputar el pasado.
+        -- El precio del petroleo pertenece al hecho fact_petroleo (Rol A).
         SELECT DISTINCT [date] INTO #dias_ventas FROM silver.fav_train;
         CREATE UNIQUE CLUSTERED INDEX IX_dias ON #dias_ventas([date]);
         ;WITH calendario AS (
@@ -91,7 +90,6 @@ BEGIN
                CHOOSE(DATEPART(WEEKDAY,c.fecha),N'Lunes',N'Martes',N'Miercoles',N'Jueves',N'Viernes',N'Sabado',N'Domingo') AS nombre_dia,
                CONVERT(BIT,CASE WHEN DATEPART(WEEKDAY,c.fecha)>=6 THEN 1 ELSE 0 END) AS es_fin_semana,
                CONVERT(BIT,CASE WHEN v.[date] IS NULL THEN 0 ELSE 1 END) AS tiene_datos_ventas,
-               p.dcoilwtico AS precio_petroleo,
                CONVERT(BIT,CASE WHEN EXISTS (
                    SELECT 1 FROM silver.fav_holidays_events h
                    WHERE h.[date]=c.fecha AND h.transferred=0
@@ -101,17 +99,15 @@ BEGIN
         INTO #fecha
         FROM calendario c
         LEFT JOIN #dias_ventas v ON v.[date]=c.fecha
-        OUTER APPLY (SELECT TOP (1) o.dcoilwtico FROM silver.fav_oil o
-                     WHERE o.[date]<=c.fecha AND o.dcoilwtico IS NOT NULL ORDER BY o.[date] DESC) p
         OPTION (MAXRECURSION 0);
         SELECT @nfecha=COUNT_BIG(*) FROM #fecha;
         UPDATE d SET d.fecha=s.fecha,d.anio=s.anio,d.semestre=s.semestre,d.trimestre=s.trimestre,
             d.mes=s.mes,d.nombre_mes=s.nombre_mes,d.semana_iso=s.semana_iso,d.inicio_semana=s.inicio_semana,
             d.dia=s.dia,d.dia_semana=s.dia_semana,d.nombre_dia=s.nombre_dia,d.es_fin_semana=s.es_fin_semana,
-            d.tiene_datos_ventas=s.tiene_datos_ventas,d.precio_petroleo=s.precio_petroleo,d.es_feriado_nacional=s.es_feriado_nacional
+            d.tiene_datos_ventas=s.tiene_datos_ventas,d.es_feriado_nacional=s.es_feriado_nacional
         FROM gold.dim_fecha d JOIN #fecha s ON s.fecha_key=d.fecha_key;
-        INSERT gold.dim_fecha(fecha_key,fecha,anio,semestre,trimestre,mes,nombre_mes,semana_iso,inicio_semana,dia,dia_semana,nombre_dia,es_fin_semana,tiene_datos_ventas,precio_petroleo,es_feriado_nacional)
-        SELECT s.fecha_key,s.fecha,s.anio,s.semestre,s.trimestre,s.mes,s.nombre_mes,s.semana_iso,s.inicio_semana,s.dia,s.dia_semana,s.nombre_dia,s.es_fin_semana,s.tiene_datos_ventas,s.precio_petroleo,s.es_feriado_nacional
+        INSERT gold.dim_fecha(fecha_key,fecha,anio,semestre,trimestre,mes,nombre_mes,semana_iso,inicio_semana,dia,dia_semana,nombre_dia,es_fin_semana,tiene_datos_ventas,es_feriado_nacional)
+        SELECT s.fecha_key,s.fecha,s.anio,s.semestre,s.trimestre,s.mes,s.nombre_mes,s.semana_iso,s.inicio_semana,s.dia,s.dia_semana,s.nombre_dia,s.es_fin_semana,s.tiene_datos_ventas,s.es_feriado_nacional
         FROM #fecha s WHERE NOT EXISTS(SELECT 1 FROM gold.dim_fecha d WHERE d.fecha_key=s.fecha_key);
 
         -- Tienda: primera venta positiva, no fecha de apertura confirmada.
