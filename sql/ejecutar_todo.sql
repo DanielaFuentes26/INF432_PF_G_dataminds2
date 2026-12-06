@@ -8,11 +8,12 @@ Proposito:
     para comprobar que no se duplican datos. Al final compara las cifras.
 
 Uso (PowerShell, DESDE LA CARPETA sql; modo SQLCMD):
+    $env:RutaDatos = "<repositorio>\data\raw"
     cd <repositorio>\sql
-    sqlcmd -S . -E -C -b -v RutaDatos="<repositorio>\data\raw" -i ejecutar_todo.sql
+    sqlcmd -S . -E -C -b -f 65001 -i ejecutar_todo.sql
 
     -S .   servidor (en una instancia con nombre: -S ".\NOMBREINSTANCIA")
-    -v     carpeta con los CSV de Kaggle (ruta del SERVIDOR SQL, sin "\" final)
+    RutaDatos: carpeta con los CSV de Kaggle (ruta del SERVIDOR SQL, sin "\" final)
 
 ADVERTENCIA:
     00_init.sql ELIMINA la base DW_StoreSales si existe. No ejecutar si hay
