@@ -11,8 +11,8 @@ import pyodbc
 
 
 def cadena_conexion() -> str:
-    driver = os.getenv("DW_ODBC_DRIVER", "ODBC Driver 17 for SQL Server")
-    server = os.getenv("DW_SERVER", r"lpc:.\SQLEXPRESS2025")
+    driver = os.getenv("DW_ODBC_DRIVER", "ODBC Driver 18 for SQL Server")
+    server = os.getenv("DW_SERVER", r"localhost\SQLEXPRESS2025")
     database = os.getenv("DW_DATABASE", "DW_StoreSales")
     if driver not in pyodbc.drivers():
         raise RuntimeError(f"Controlador no disponible: {driver}. Instalados: {pyodbc.drivers()}")
